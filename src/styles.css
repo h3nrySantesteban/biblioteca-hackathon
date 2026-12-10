@@ -330,3 +330,10 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 @media (max-width: 360px) {
   :root { --book-w: 92px; --book-h: 138px; }
 }
+
+/* ---------- Corazón de wishlist ---------- */
+.wish-heart {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: #fff; color: #e0245e; box-shadow: 0 1px 4px #0000004d; pointer-events: none;
+}
