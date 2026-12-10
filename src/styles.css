@@ -241,14 +241,14 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 
 /* ---------- Agregar libro / escáner ---------- */
 .detail { max-height: calc(100dvh - 32px); overflow-y: auto; }
-.detail.add { max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
-.detail.add label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); }
-.detail.add input, .detail.add select {
+.detail.add-modal { max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
+.detail.add-modal label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); }
+.detail.add-modal input, .detail.add-modal select {
   font: inherit; font-size: .95rem; color: var(--ink); padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 6px; background: #fff; width: 100%;
 }
-.detail.add input:focus, .detail.add select:focus { outline: none; border-color: var(--ink); }
-.detail.add h2, .detail.add .authors { margin: 0; }
+.detail.add-modal input:focus, .detail.add-modal select:focus { outline: none; border-color: var(--ink); }
+.detail.add-modal h2, .detail.add-modal .authors { margin: 0; }
 
 .scanner {
   position: relative; width: 100%; aspect-ratio: 4 / 3; background: #111;
@@ -270,3 +270,63 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 .add-preview img { width: 72px; border-radius: 2px; box-shadow: 0 2px 6px #0000002e; flex: none; }
 .add-fields { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ---------- Móvil ---------- */
+@media (hover: none) {
+  /* En pantallas táctiles no hay hover: se evita que el "levantado" quede pegado tras tocar. */
+  .book:hover { transform: none; box-shadow: 0 2px 6px #0000001f; }
+}
+
+@media (max-width: 640px) {
+  :root { --book-w: 104px; --book-h: 156px; --book-gap: 12px; }
+
+  /* Barra superior: título y acciones en una fila, pestañas debajo con scroll horizontal. */
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 8px 8px;
+    padding: 16px 16px 4px;
+  }
+  .topbar h1 { font-size: 1rem; }
+  .topbar .add { padding: 8px 12px; font-size: .8rem; white-space: nowrap; }
+  .tabs {
+    grid-column: 1 / -1;
+    order: 3;
+    flex-wrap: nowrap;
+    gap: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { white-space: nowrap; padding: 8px 0; flex: none; }
+
+  /* Estantería. */
+  main { padding: 12px 16px 40px; }
+  .shelf-books { min-height: calc(var(--book-h) + 8px); }
+  .plank { margin-bottom: 28px; }
+
+  /* Modales: ocupan casi todo el ancho y los campos no provocan zoom en iOS (16px). */
+  .overlay { padding: 12px; align-items: end; }
+  .detail { padding: 20px; max-width: none; border-radius: 14px; }
+  .detail.add-modal { max-width: none; }
+  .detail input, .detail select,
+  .detail.add-modal input, .detail.add-modal select, .detail.auth input { font-size: 16px; }
+  .detail .close, .detail .cta, .detail-actions .close { min-height: 44px; }
+  .link { padding: 10px 0; }
+  .detail-actions { gap: 4px 20px; }
+  .isbn-form { flex-wrap: wrap; }
+  .isbn-form .close { width: 100%; }
+  .add-preview img { width: 60px; }
+
+  /* Landing. */
+  .lang, .lang.login { min-height: 36px; padding: 6px 12px; }
+  .cta { width: 100%; text-align: center; min-height: 46px; display: grid; place-items: center; }
+  .landing-body { gap: clamp(10px, 2vh, 18px); }
+}
+
+@media (max-width: 360px) {
+  :root { --book-w: 92px; --book-h: 138px; }
+}

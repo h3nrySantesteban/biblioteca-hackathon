@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Book } from "../types";
 import { BookCover } from "./BookCover";
 
-// Ancho de una portada + separación; debe coincidir con --book-w y --book-gap en CSS.
-const BOOK_W = 128;
-const GAP = 18;
-const SHELF_PADDING = 0;
+// Valores de respaldo; el tamaño real sale de --book-w y --book-gap en CSS (cambian en móvil).
+const DEFAULT_BOOK_W = 128;
+const DEFAULT_GAP = 18;
 
 function chunk<T>(items: T[], size: number): T[][] {
   const rows: T[][] = [];
@@ -26,8 +25,10 @@ export function Shelf({ books, onSelect }: Props) {
     const el = ref.current;
     if (!el) return;
     const update = () => {
-      const usable = el.clientWidth - SHELF_PADDING * 2;
-      setPerRow(Math.max(1, Math.floor((usable + GAP) / (BOOK_W + GAP))));
+      const cs = getComputedStyle(el);
+      const bookW = parseFloat(cs.getPropertyValue("--book-w")) || DEFAULT_BOOK_W;
+      const gap = parseFloat(cs.getPropertyValue("--book-gap")) || DEFAULT_GAP;
+      setPerRow(Math.max(1, Math.floor((el.clientWidth + gap) / (bookW + gap))));
     };
     update();
     const ro = new ResizeObserver(update);

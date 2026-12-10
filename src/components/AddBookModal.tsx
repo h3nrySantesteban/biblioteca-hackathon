@@ -123,7 +123,7 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="detail add" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Agregar libro">
+      <div className="detail add-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Agregar libro">
         <h2>Agregar libro</h2>
 
         {step === "scan" && (
