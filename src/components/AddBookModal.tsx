@@ -1,7 +1,13 @@
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Book, BookFormat, BookStatus } from "../types";
 import { insertBooks } from "../lib/books";
-import { lookupIsbn, normalizeIsbn, type BookDraft } from "../lib/lookup";
+import {
+  lookupIsbn,
+  normalizeIsbn,
+  searchBooks,
+  type BookDraft,
+  type SearchResult,
+} from "../lib/lookup";
 import { Scanner } from "./Scanner";
 
 interface Props {
@@ -10,7 +16,10 @@ interface Props {
   onClose: () => void;
 }
 
-type Step = "scan" | "looking" | "form";
+type Step = "scan" | "search" | "looking" | "form";
+
+const MIN_QUERY = 3;
+const DEBOUNCE_MS = 450;
 
 const EMPTY: BookDraft = {
   title: "",
@@ -33,7 +42,48 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
   const [authorsText, setAuthorsText] = useState("");
   const [pagesText, setPagesText] = useState("");
 
+  // Búsqueda por título/autor.
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searched, setSearched] = useState(false);
+
   const handled = useRef(false);
+
+  // Búsqueda con espera (debounce) y cancelación de la consulta anterior.
+  useEffect(() => {
+    if (step !== "search") return;
+    const q = query.trim();
+    if (q.length < MIN_QUERY) {
+      setResults([]);
+      setSearched(false);
+      setSearching(false);
+      setSearchError(null);
+      return;
+    }
+    const controller = new AbortController();
+    setSearching(true);
+    setSearchError(null);
+    const timer = setTimeout(async () => {
+      try {
+        const found = await searchBooks(q, controller.signal);
+        setResults(found);
+        setSearched(true);
+      } catch (e) {
+        if (!controller.signal.aborted) {
+          setResults([]);
+          setSearchError("No se pudo buscar ahora. Probá de nuevo en un momento.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, step]);
 
   const openForm = (d: BookDraft, message: string | null) => {
     setDraft(d);
@@ -95,6 +145,23 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
     setStep("scan");
   };
 
+  const goSearch = () => {
+    setCameraOn(false); // al salir de "scan" se desmonta el escáner y se apaga la cámara
+    setError(null);
+    setNotice(null);
+    setStep("search");
+  };
+
+  const pickResult = (r: SearchResult) => {
+    const dup =
+      r.draft.isbn && existingIsbns.includes(r.draft.isbn)
+        ? " Ya tenés este libro en tu biblioteca."
+        : "";
+    openForm(r.draft, `Revisá los datos antes de guardar.${dup}`);
+  };
+
+  const backFromForm = () => (draft.source === "búsqueda" ? goSearch() : backToScan());
+
   async function save(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -125,6 +192,88 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
     <div className="overlay" onClick={onClose}>
       <div className="detail add-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Agregar libro">
         <h2>Agregar libro</h2>
+
+        {(step === "scan" || step === "search") && (
+          <div className="mode-tabs" role="tablist" aria-label="Cómo agregar el libro">
+            <button
+              role="tab"
+              aria-selected={step === "scan"}
+              className={step === "scan" ? "mode-tab active" : "mode-tab"}
+              onClick={backToScan}
+            >
+              Escanear
+            </button>
+            <button
+              role="tab"
+              aria-selected={step === "search"}
+              className={step === "search" ? "mode-tab active" : "mode-tab"}
+              onClick={goSearch}
+            >
+              Buscar por título
+            </button>
+          </div>
+        )}
+
+        {step === "search" && (
+          <>
+            <label>
+              Título o autor
+              <input
+                type="search"
+                placeholder="Ej: Rayuela Cortázar"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoFocus
+              />
+            </label>
+
+            {searching && <p className="authors">Buscando…</p>}
+            {searchError && <p className="auth-msg error">{searchError}</p>}
+            {!searching && !searchError && searched && results.length === 0 && (
+              <p className="authors">No encontré resultados. Probá con otras palabras o cargalo a mano.</p>
+            )}
+            {!searching && !searchError && query.trim().length > 0 && query.trim().length < MIN_QUERY && (
+              <p className="authors">Escribí al menos {MIN_QUERY} letras.</p>
+            )}
+
+            {results.length > 0 && (
+              <ul className="results" aria-label="Resultados">
+                {results.map((r) => (
+                  <li key={r.key}>
+                    <button type="button" className="result" onClick={() => pickResult(r)}>
+                      {r.draft.cover ? (
+                        <img
+                          src={r.draft.cover}
+                          alt=""
+                          loading="lazy"
+                          onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+                        />
+                      ) : (
+                        <span className="result-nocover" aria-hidden="true" />
+                      )}
+                      <span className="result-text">
+                        <strong>{r.draft.title}</strong>
+                        <span>
+                          {r.draft.authors.slice(0, 2).join(", ") || "Autor desconocido"}
+                          {r.year ? ` · ${r.year}` : ""}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="detail-actions">
+              <button className="link" type="button" onClick={() => openForm(EMPTY, null)}>
+                Cargar a mano
+              </button>
+              <button className="link muted" type="button" onClick={onClose}>
+                Cancelar
+              </button>
+            </div>
+          </>
+        )}
 
         {step === "scan" && (
           <>
@@ -229,8 +378,8 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
               <button className="close" type="submit" disabled={saving || !draft.title.trim()}>
                 {saving ? "Guardando…" : "Guardar en mi biblioteca"}
               </button>
-              <button className="link" type="button" onClick={backToScan} disabled={saving}>
-                Escanear otro
+              <button className="link" type="button" onClick={backFromForm} disabled={saving}>
+                {draft.source === "búsqueda" ? "Volver a los resultados" : "Escanear otro"}
               </button>
               <button className="link muted" type="button" onClick={onClose} disabled={saving}>
                 Cancelar
