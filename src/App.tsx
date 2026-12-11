@@ -104,7 +104,13 @@ export default function App() {
     const added = (b: Book) => Date.parse(b.addedAt ?? "") || 0;
     return books
       .filter((b) => filter === "todos" || b.status === filter)
-      .sort((x, y) => when(y) - when(x) || added(y) - added(x));
+      // Los que estoy leyendo van primero; después, el más reciente primero.
+      .sort(
+        (x, y) =>
+          Number(y.status === "leyendo") - Number(x.status === "leyendo") ||
+          when(y) - when(x) ||
+          added(y) - added(x),
+      );
   }, [books, filter]);
 
   const count = (f: Filter) =>
