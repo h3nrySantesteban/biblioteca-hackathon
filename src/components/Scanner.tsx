@@ -41,15 +41,35 @@ export function Scanner({ onDetected, onError }: Props) {
 
     reader
       .decodeFromConstraints(
-        { video: { facingMode: { ideal: "environment" } }, audio: false },
+        {
+          // Más resolución = el código se lee bien aunque el libro esté lejos del lente.
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            // @ts-expect-error: focusMode no está en los tipos de TS pero Safari/Chrome lo aceptan.
+            focusMode: { ideal: "continuous" },
+          },
+          audio: false,
+        },
         video,
         (result) => {
           if (result) detected.current(result.getText());
         },
       )
       .then((controls) => {
-        if (cancelled) controls.stop();
-        else stop = () => controls.stop();
+        if (cancelled) {
+          controls.stop();
+          return;
+        }
+        stop = () => controls.stop();
+        // Si el navegador lo permite, enfoque continuo y un poco de zoom (ayuda a enfocar más cerca).
+        const track = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+        const caps = track?.getCapabilities?.() as Record<string, any> | undefined;
+        const advanced: Record<string, unknown> = {};
+        if (caps?.focusMode?.includes?.("continuous")) advanced.focusMode = "continuous";
+        if (caps?.zoom) advanced.zoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.5));
+        if (Object.keys(advanced).length) track?.applyConstraints({ advanced: [advanced] } as MediaTrackConstraints).catch(() => {});
       })
       .catch((e) => {
         if (!cancelled) failed.current(describeError(e));
