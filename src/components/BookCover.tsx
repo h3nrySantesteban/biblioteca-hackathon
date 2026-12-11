@@ -48,6 +48,13 @@ export function BookCover({ book, onSelect }: Props) {
         </span>
       )}
       <span className="spine" aria-hidden="true" />
+      {book.status === "leyendo" && (
+        <span className="reading-badge" role="img" aria-label="Leyendo ahora">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 3h12M6 21h12M7 3v3.5c0 1.6 1 2.7 2.4 3.6L12 12l2.6-1.9C16 9.2 17 8.1 17 6.5V3M7 21v-3.5c0-1.6 1-2.7 2.4-3.6L12 12l2.6 1.9c1.4.9 2.4 2 2.4 3.6V21" />
+          </svg>
+        </span>
+      )}
       {book.status === "quiero leer" && (
         <span className="wish-heart" role="img" aria-label="En tu lista de deseos">
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">

@@ -1,5 +1,5 @@
 export type BookFormat = "físico" | "ebook" | "audiolibro";
-export type BookStatus = "leído" | "quiero leer";
+export type BookStatus = "leído" | "quiero leer" | "leyendo";
 export type BookSource = "isbn" | "búsqueda" | "manual" | "visión" | "epub";
 
 export interface Book {

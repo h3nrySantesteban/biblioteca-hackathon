@@ -20,6 +20,7 @@ type Filter = "todos" | BookStatus;
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "leído", label: "Leídos" },
+  { value: "leyendo", label: "Leyendo" },
   { value: "quiero leer", label: "Quiero leer" },
 ];
 
@@ -77,10 +78,11 @@ export default function App() {
       patchBook(book, { status: "leído", readAt });
     });
 
-  const markWant = (book: Book) =>
+  // Quiero leer / Leyendo: no llevan fecha de lectura.
+  const setStatus = (book: Book, status: "quiero leer" | "leyendo") =>
     run(async () => {
-      await updateBookStatus(book.id, "quiero leer");
-      patchBook(book, { status: "quiero leer", readAt: undefined });
+      await updateBookStatus(book.id, status);
+      patchBook(book, { status, readAt: undefined });
     });
 
   const changeReadDate = (book: Book, readAt: string) =>
@@ -180,7 +182,7 @@ export default function App() {
           key={selected.id}
           book={selected}
           onMarkRead={markRead}
-          onMarkWant={markWant}
+          onSetStatus={setStatus}
           onChangeReadDate={changeReadDate}
           onDelete={remove}
           onClose={() => setSelected(null)}

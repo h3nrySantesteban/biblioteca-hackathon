@@ -202,6 +202,7 @@ export function ImportEpubModal({ existing, onImported, onClose }: Props) {
                 Estado de todos
                 <select value={status} onChange={(e) => setStatus(e.target.value as BookStatus)} disabled={phase === "saving"}>
                   <option value="leído">Leído</option>
+                  <option value="leyendo">Leyendo</option>
                   <option value="quiero leer">Quiero leer</option>
                 </select>
               </label>

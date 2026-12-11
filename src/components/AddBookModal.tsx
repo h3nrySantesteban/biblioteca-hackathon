@@ -351,6 +351,7 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
                 Estado
                 <select value={draft.status} onChange={(e) => set("status", e.target.value as BookStatus)}>
                   <option value="quiero leer">Quiero leer</option>
+                  <option value="leyendo">Leyendo</option>
                   <option value="leído">Leído</option>
                 </select>
               </label>

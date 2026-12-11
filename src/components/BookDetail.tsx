@@ -23,7 +23,7 @@ interface Props {
   book: Book;
   /** Marcar como leído exige mes y año ("YYYY-MM-01"). */
   onMarkRead: (book: Book, readAt: string) => void;
-  onMarkWant: (book: Book) => void;
+  onSetStatus: (book: Book, status: "quiero leer" | "leyendo") => void;
   onChangeReadDate: (book: Book, readAt: string) => void;
   onDelete: (book: Book) => void;
   onClose: () => void;
@@ -31,7 +31,7 @@ interface Props {
 
 type Mode = "view" | "markRead" | "editDate";
 
-export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onDelete, onClose }: Props) {
+export function BookDetail({ book, onMarkRead, onSetStatus, onChangeReadDate, onDelete, onClose }: Props) {
   const [coverFailed, setCoverFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [mode, setMode] = useState<Mode>("view");
@@ -109,8 +109,8 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
             <h2>{book.title}</h2>
             <p className="authors">{book.authors.join(", ") || "Autor desconocido"}</p>
             <p className="badges">
-              <span className={`badge ${book.status === "leído" ? "read" : "want"}`}>
-                {book.status === "quiero leer" ? "♥ quiero leer" : "leído"}
+              <span className={`badge ${book.status === "leído" ? "read" : book.status === "leyendo" ? "reading" : "want"}`}>
+                {book.status === "quiero leer" ? "♥ quiero leer" : book.status === "leyendo" ? "⌛ leyendo" : "leído"}
               </span>
             </p>
           </div>
@@ -164,14 +164,35 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
           </div>
         ) : (
           <div className="detail-actions">
-            {book.status === "leído" ? (
-              <button className="close" onClick={() => onMarkWant(book)}>
-                Pasar a quiero leer
-              </button>
-            ) : (
-              <button className="close" onClick={startMarkRead}>
-                Marcar como leído
-              </button>
+            {book.status === "quiero leer" && (
+              <>
+                <button className="close" onClick={() => onSetStatus(book, "leyendo")}>
+                  Empezar a leer
+                </button>
+                <button className="link" onClick={startMarkRead}>
+                  Ya lo leí
+                </button>
+              </>
+            )}
+            {book.status === "leyendo" && (
+              <>
+                <button className="close" onClick={startMarkRead}>
+                  Marcar como leído
+                </button>
+                <button className="link" onClick={() => onSetStatus(book, "quiero leer")}>
+                  Quiero leer
+                </button>
+              </>
+            )}
+            {book.status === "leído" && (
+              <>
+                <button className="close" onClick={() => onSetStatus(book, "leyendo")}>
+                  Pasar a leyendo
+                </button>
+                <button className="link" onClick={() => onSetStatus(book, "quiero leer")}>
+                  Quiero leer
+                </button>
+              </>
             )}
             {confirmDelete ? (
               <>

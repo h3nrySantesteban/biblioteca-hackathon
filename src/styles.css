@@ -477,3 +477,11 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 .import-text { display: grid; min-width: 0; }
 .import-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .import-text small { color: var(--muted); }
+
+/* ---------- Estado "leyendo": reloj de arena verde ---------- */
+.reading-badge {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: #fff; color: #1a9d4a; box-shadow: 0 1px 4px #0000004d; pointer-events: none;
+}
+.badge.reading { color: #11793a; border-color: #a9dfbd; background: #eefaf2; }
