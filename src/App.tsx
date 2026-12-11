@@ -68,16 +68,17 @@ export default function App() {
 
     // Fase 1: llena los huecos entre categorías, de izquierda a derecha.
     const p1 = base();
-    p1.gaps[1] = { ...gaps[1], ...mk(true, 0, gaps[1].width) };
-    p1.gaps[2] = { ...gaps[2], ...mk(true, t(R[2] - R[1]), gaps[2].width) };
-    const d1 = t(gaps[2].left + gaps[2].width - R[1]);
+    const G = 300; // ms por hueco, suave
+    p1.gaps[2] = { ...gaps[2], on: true, delay: 0, dur: G, origin: "right" };
+    p1.gaps[1] = { ...gaps[1], on: true, delay: G, dur: G, origin: "right" };
+    const d1 = 2 * G;
     setSweep(p1);
 
     // Fase 2: se extiende hacia la izquierda, cruza el hueco y subraya Todos.
     const p2 = JSON.parse(JSON.stringify(p1)) as typeof p1;
-    p2.gaps[0] = { ...gaps[0], ...mk(true, 0, gaps[0].width, "right") };
-    p2.bars[order[0]] = mk(true, t(gaps[0].width), W[0], "right");
-    const d2 = t(gaps[0].width + W[0]);
+    p2.gaps[0] = { ...gaps[0], on: true, delay: 0, dur: G, origin: "right" };
+    p2.bars[order[0]] = mk(true, G, W[0], "right");
+    const d2 = G + t(W[0]);
     at(d1 + 120, () => setSweep(p2));
 
     // Fase 3: se va de las demás categorías, de derecha a izquierda, y queda solo Todos.
@@ -238,7 +239,7 @@ export default function App() {
                 transformOrigin: g.origin === "right" ? "right center" : "left center",
                 transitionDuration: `${g.dur}ms`,
                 transitionDelay: `${g.delay}ms`,
-                transitionTimingFunction: "linear",
+                transitionTimingFunction: "ease-in-out",
               }}
             />
           ))}
