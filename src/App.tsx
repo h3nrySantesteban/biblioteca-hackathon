@@ -68,7 +68,7 @@ export default function App() {
 
     // Fase 1: llena los huecos entre categorías, de izquierda a derecha.
     const p1 = base();
-    const G = 300; // ms por hueco, suave
+    const G = 140; // ms por hueco
     p1.gaps[2] = { ...gaps[2], on: true, delay: 0, dur: G, origin: "right" };
     p1.gaps[1] = { ...gaps[1], on: true, delay: G, dur: G, origin: "right" };
     const d1 = 2 * G;
