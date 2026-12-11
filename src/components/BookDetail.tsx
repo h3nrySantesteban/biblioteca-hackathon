@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Book, BookSource } from "../types";
 import { currentMonthIso, formatMonth } from "../lib/readDate";
 import { MonthYearPicker } from "./MonthYearPicker";
@@ -34,6 +34,16 @@ type Mode = "view" | "markRead" | "editDate";
 export function BookDetail({ book, onMarkRead, onSetStatus, onChangeReadDate, onDelete, onClose }: Props) {
   const [coverFailed, setCoverFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const confirmAt = useRef(0);
+  const onDeleteClick = () => {
+    if (!confirmDelete) {
+      confirmAt.current = Date.now();
+      setConfirmDelete(true);
+    } else if (Date.now() - confirmAt.current > 450) {
+      // El pequeño retraso evita borrar por un doble toque sobre la papelera.
+      dismiss(() => onDelete(book));
+    }
+  };
   const [mode, setMode] = useState<Mode>("view");
   const [closing, setClosing] = useState(false);
 
@@ -194,24 +204,28 @@ export function BookDetail({ book, onMarkRead, onSetStatus, onChangeReadDate, on
                 </button>
               </>
             )}
-            {confirmDelete ? (
-              <>
-                <button className="link danger" onClick={() => dismiss(() => onDelete(book))}>
-                  Sí, eliminar
-                </button>
-                <button className="link muted" onClick={() => setConfirmDelete(false)}>
-                  No
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="icon-btn trash" onClick={() => setConfirmDelete(true)} aria-label="Eliminar libro" title="Eliminar">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-                  </svg>
-                </button>
-              </>
-            )}
+            <div className={`del-zone${confirmDelete ? " confirm" : ""}`}>
+              <button
+                className="no-btn"
+                onClick={() => setConfirmDelete(false)}
+                disabled={!confirmDelete}
+                tabIndex={confirmDelete ? 0 : -1}
+                aria-label="No eliminar"
+              >
+                no
+              </button>
+              <button
+                className="del-btn"
+                onClick={onDeleteClick}
+                aria-label={confirmDelete ? "Sí, eliminar" : "Eliminar libro"}
+                title={confirmDelete ? "Sí, eliminar" : "Eliminar"}
+              >
+                <svg className="del-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                </svg>
+                <span className="del-yes" aria-hidden="true">Sí</span>
+              </button>
+            </div>
           </div>
         )}
       </div>
