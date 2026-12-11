@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Book, BookStatus } from "./types";
 import { sampleBooks } from "./data/sample";
 import { Shelf } from "./components/Shelf";
@@ -29,7 +29,35 @@ export default function App() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Filter>("todos");
+  // Filtros combinables: lista vacía = "Todos".
+  const [filters, setSelectedFilters] = useState<BookStatus[]>([]);
+  const [sweep, setSweep] = useState<{ left: number; width: number; animate: boolean } | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const pickFilter = (f: Filter) => {
+    if (sweep) return;
+    if (f === "todos") return setSelectedFilters([]);
+    const next = filters.includes(f) ? filters.filter((x) => x !== f) : [...filters, f];
+    if (next.length < 3) return setSelectedFilters(next);
+
+    // Se eligieron las tres: la barra recorre todas las categorías de izquierda a derecha
+    // y luego se borra de derecha a izquierda hasta quedar solo bajo "Todos".
+    setSelectedFilters(next);
+    const first = tabRefs.current["todos"];
+    const last = tabRefs.current["quiero leer"];
+    if (!first || !last) return setSelectedFilters([]);
+    const full = last.offsetLeft + last.offsetWidth - first.offsetLeft;
+    setSweep({ left: first.offsetLeft, width: 0, animate: false });
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    at(30, () => setSweep({ left: first.offsetLeft, width: full, animate: true }));
+    at(780, () => setSweep({ left: first.offsetLeft, width: first.offsetWidth, animate: true }));
+    at(1350, () => {
+      setSweep(null);
+      setSelectedFilters([]);
+    });
+  };
   const [selected, setSelected] = useState<Book | null>(null);
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -103,7 +131,7 @@ export default function App() {
     const when = (b: Book) => Date.parse(b.readAt ?? b.addedAt ?? "") || 0;
     const added = (b: Book) => Date.parse(b.addedAt ?? "") || 0;
     return books
-      .filter((b) => filter === "todos" || b.status === filter)
+      .filter((b) => filters.length === 0 || filters.includes(b.status))
       // Los que estoy leyendo van primero; después, el más reciente primero.
       .sort(
         (x, y) =>
@@ -111,7 +139,7 @@ export default function App() {
           when(y) - when(x) ||
           added(y) - added(x),
       );
-  }, [books, filter]);
+  }, [books, filters]);
 
   const count = (f: Filter) =>
     f === "todos" ? books.length : books.filter((b) => b.status === f).length;
@@ -120,16 +148,31 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1>Mi Biblioteca</h1>
-        <nav className="tabs" aria-label="Filtrar libros">
+        <nav className={`tabs${sweep ? " sweeping" : ""}`} aria-label="Filtrar libros">
           {FILTERS.map((f) => (
             <button
               key={f.value}
-              className={filter === f.value ? "tab active" : "tab"}
-              onClick={() => setFilter(f.value)}
+              ref={(el) => {
+                tabRefs.current[f.value] = el;
+              }}
+              className={
+                (f.value === "todos" ? filters.length === 0 : filters.includes(f.value as BookStatus))
+                  ? "tab active"
+                  : "tab"
+              }
+              aria-pressed={f.value === "todos" ? filters.length === 0 : filters.includes(f.value as BookStatus)}
+              onClick={() => pickFilter(f.value)}
             >
               {f.label} <span className="count">{count(f.value)}</span>
             </button>
           ))}
+          {sweep && (
+            <span
+              className="tab-sweep"
+              aria-hidden="true"
+              style={{ left: sweep.left, width: sweep.width, transition: sweep.animate ? undefined : "none" }}
+            />
+          )}
         </nav>
         <button className="add" onClick={() => setAdding(true)}>
           + Agregar libro

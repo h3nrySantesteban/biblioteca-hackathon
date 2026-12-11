@@ -516,3 +516,9 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 }
 .wish-heart { background: #e0245e; }
 .reading-badge { background: #1a9d4a; }
+
+/* ---------- Filtros combinables y barra que recorre las categorías ---------- */
+.tabs { position: relative; }
+.tabs.sweeping .tab.active { border-bottom-color: transparent; }
+.tabs.sweeping .tab { color: var(--ink); }
+.tab-sweep { position: absolute; bottom: 0; height: 1.5px; background: var(--ink); transition: width .5s cubic-bezier(.65,0,.35,1); pointer-events: none; }
