@@ -117,10 +117,10 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
 
         <dl className="detail-facts">
           {rows.map((r) => (
-            <div key={r.label}>
+            <div key={r.label} className={r.label === "Leído en" && mode === "editDate" ? "span-all" : undefined}>
               <dt>
                 {r.label}
-                {r.label === "Leído en" && mode === "view" && (
+                {r.label === "Leído en" && mode !== "editDate" && (
                   <button className="edit-date" onClick={startEditDate} aria-label="Cambiar fecha de lectura" title="Cambiar fecha">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
@@ -128,21 +128,33 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
                   </button>
                 )}
               </dt>
-              <dd>{r.value}</dd>
+              {r.label === "Leído en" && mode === "editDate" ? (
+                <dd className="inline-edit">
+                  <MonthYearPicker compact value={pickedDate} onChange={setPickedDate} label="Fecha de lectura" />
+                  <button className="icon-btn ok" onClick={confirmDate} aria-label="Guardar fecha" title="Guardar">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                  </button>
+                  <button className="icon-btn" onClick={() => setMode("view")} aria-label="Cancelar" title="Cancelar">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </dd>
+              ) : (
+                <dd>{r.value}</dd>
+              )}
             </div>
           ))}
         </dl>
 
-        {mode !== "view" ? (
+        {mode === "markRead" ? (
           <div className="date-step">
             <MonthYearPicker
               value={pickedDate}
               onChange={setPickedDate}
-              label={mode === "markRead" ? "¿Cuándo lo leíste? (obligatorio)" : "Cambiar fecha de lectura"}
+              label="¿Cuándo lo leíste? (obligatorio)"
             />
             <div className="detail-actions">
               <button className="close" onClick={confirmDate}>
-                {mode === "markRead" ? "Marcar como leído" : "Guardar fecha"}
+                Marcar como leído
               </button>
               <button className="link muted" onClick={() => setMode("view")}>
                 Cancelar

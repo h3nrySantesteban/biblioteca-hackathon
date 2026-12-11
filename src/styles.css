@@ -447,3 +447,13 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
   vertical-align: middle; background: none; border: none; border-radius: 50%; color: var(--muted); cursor: pointer;
 }
 .edit-date:hover { color: var(--ink); background: #0000000d; }
+
+/* ---------- Edición de fecha en el lugar ---------- */
+.detail-facts .span-all { grid-column: 1 / -1; }
+.inline-edit { display: flex; align-items: center; gap: 6px; }
+.inline-edit:first-letter { text-transform: none; }
+.month-picker.compact { border: none; padding: 0; flex: 1; min-width: 0; }
+.month-picker.compact .month-picker-row { gap: 6px; }
+.month-picker.compact select { padding: 5px 8px; font-size: .88rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon-btn.ok { color: #1a7f37; }

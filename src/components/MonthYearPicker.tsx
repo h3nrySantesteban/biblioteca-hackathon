@@ -5,10 +5,12 @@ interface Props {
   value: string;
   onChange: (iso: string) => void;
   label?: string;
+  /** Sin marco ni título: para editar la fecha en el lugar donde se muestra. */
+  compact?: boolean;
 }
 
 /** Selector de mes y año (dos listas: funciona igual en todos los navegadores). */
-export function MonthYearPicker({ value, onChange, label = "¿Cuándo lo leíste?" }: Props) {
+export function MonthYearPicker({ value, onChange, label = "¿Cuándo lo leíste?", compact }: Props) {
   const { year, month } = parseIso(value);
   const cur = currentYearMonth();
   const years = Array.from({ length: cur.year - MIN_YEAR + 1 }, (_, i) => cur.year - i);
@@ -18,8 +20,8 @@ export function MonthYearPicker({ value, onChange, label = "¿Cuándo lo leíste
     onChange(toIso(isFuture(next) ? { year: next.year, month: cur.month } : next));
 
   return (
-    <fieldset className="month-picker">
-      <legend>{label}</legend>
+    <fieldset className={`month-picker${compact ? " compact" : ""}`}>
+      {compact ? <legend className="sr-only">{label}</legend> : <legend>{label}</legend>}
       <div className="month-picker-row">
         <select
           aria-label="Mes"
