@@ -6,6 +6,8 @@ export interface EpubMeta {
   authors: string[];
   publisher?: string;
   isbn?: string;
+  /** Portada incluida en el archivo, ya reducida a JPEG. */
+  coverBlob?: Blob;
 }
 
 const MAX_BYTES = 150 * 1024 * 1024;
@@ -18,14 +20,37 @@ const byLocal = (doc: Document, name: string) =>
 export async function readEpub(file: File): Promise<EpubMeta> {
   if (file.size > MAX_BYTES) throw new Error("Archivo demasiado grande");
   const data = new Uint8Array(await file.arrayBuffer());
+  let parsed: ReturnType<typeof parse>;
   try {
-    return parse(file, data);
+    parsed = parse(file, data);
   } catch (e) {
     throw new Error(e instanceof Error && /^(No es|EPUB sin)/.test(e.message) ? e.message : "No es un EPUB válido");
   }
+  const { coverBytes, coverType, ...meta } = parsed;
+  const coverBlob = coverBytes ? await shrinkCover(coverBytes, coverType) : undefined;
+  return { ...meta, coverBlob };
 }
 
-function parse(file: File, data: Uint8Array): EpubMeta {
+/** Reduce la portada a ~400 px de ancho en JPEG para que pese poco. */
+async function shrinkCover(bytes: Uint8Array, type: string): Promise<Blob | undefined> {
+  try {
+    const bitmap = await createImageBitmap(new Blob([bytes as BlobPart], { type }));
+    const scale = Math.min(1, 400 / bitmap.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx || canvas.width < 20) return undefined;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise((res) => canvas.toBlob((b) => res(b ?? undefined), "image/jpeg", 0.82));
+  } catch {
+    return undefined;
+  }
+}
+
+function parse(file: File, data: Uint8Array) {
 
   // Solo se descomprimen los archivos de metadatos, no el libro entero.
   let files = unzipSync(data, { filter: (f) => f.name === "META-INF/container.xml" });
@@ -48,7 +73,34 @@ function parse(file: File, data: Uint8Array): EpubMeta {
     .map((i) => normalizeIsbn(i.replace(/^urn:isbn:/i, "")))
     .find((i): i is string => !!i);
 
-  return { title, authors, publisher: byLocal(doc, "publisher")[0], isbn };
+  // Portada: EPUB3 (properties="cover-image"), EPUB2 (<meta name="cover">) o un ítem llamado "cover".
+  const items = Array.from(doc.getElementsByTagNameNS("*", "item"));
+  const coverId = Array.from(doc.getElementsByTagNameNS("*", "meta"))
+    .find((m) => m.getAttribute("name") === "cover")
+    ?.getAttribute("content");
+  const isImage = (e: Element) => (e.getAttribute("media-type") ?? "").startsWith("image/");
+  const coverItem =
+    items.find((e) => (e.getAttribute("properties") ?? "").split(/\s+/).includes("cover-image")) ??
+    items.find((e) => e.getAttribute("id") === coverId && isImage(e)) ??
+    items.find((e) => isImage(e) && /cover/i.test(`${e.getAttribute("id")} ${e.getAttribute("href")}`));
+  let coverBytes: Uint8Array | undefined;
+  let coverType = "image/jpeg";
+  const href = coverItem?.getAttribute("href");
+  if (href) {
+    const dir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
+    let path = dir + href;
+    try {
+      path = decodeURI(path);
+    } catch {
+      /* se usa tal cual */
+    }
+    path = path.split("/").reduce<string[]>((acc, p) => (p === ".." ? (acc.pop(), acc) : p === "." ? acc : (acc.push(p), acc)), []).join("/");
+    const found = unzipSync(data, { filter: (f) => f.name === path && f.originalSize < 8 * 1024 * 1024 });
+    coverBytes = found[path];
+    coverType = coverItem?.getAttribute("media-type") ?? coverType;
+  }
+
+  return { title, authors, publisher: byLocal(doc, "publisher")[0], isbn, coverBytes, coverType };
 }
 
 const norm = (s: string) =>

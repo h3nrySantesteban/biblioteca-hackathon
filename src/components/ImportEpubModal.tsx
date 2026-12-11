@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Book, BookStatus } from "../types";
 import { bookKey, enrich, readEpub, type EpubMeta } from "../lib/epub";
 import { insertBooks } from "../lib/books";
+import { supabase } from "../lib/supabase";
 import { currentMonthIso } from "../lib/readDate";
 import { MonthYearPicker } from "./MonthYearPicker";
 
@@ -94,6 +95,19 @@ export function ImportEpubModal({ existing, onImported, onClose }: Props) {
   const save = async () => {
     setPhase("saving");
     setError(null);
+    // Las portadas que traen los EPUB se suben al almacenamiento propio (carpeta del usuario).
+    const { data: auth } = await supabase.auth.getUser();
+    const uid = auth.user?.id;
+    const covers = new Map<number, string>();
+    if (uid) {
+      for (const it of chosen) {
+        const blob = it.meta?.coverBlob;
+        if (!blob) continue;
+        const path = `${uid}/${crypto.randomUUID()}.jpg`;
+        const { error: upErr } = await supabase.storage.from("covers").upload(path, blob, { contentType: "image/jpeg" });
+        if (!upErr) covers.set(it.id, supabase.storage.from("covers").getPublicUrl(path).data.publicUrl);
+      }
+    }
     const drafts = chosen.map((it) => ({
       title: it.meta!.title.slice(0, 300),
       authors: it.meta!.authors.slice(0, 20),
@@ -101,7 +115,7 @@ export function ImportEpubModal({ existing, onImported, onClose }: Props) {
       format: "ebook" as const,
       source: "epub" as const,
       isbn: it.extra?.isbn,
-      cover: it.extra?.cover,
+      cover: covers.get(it.id) ?? it.extra?.cover,
       pages: it.extra?.pages,
       publisher: it.extra?.publisher?.slice(0, 200),
       readAt: status === "leído" ? readAt : undefined,
