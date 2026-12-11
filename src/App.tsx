@@ -98,10 +98,14 @@ export default function App() {
       setSelected(null);
     });
 
-  const visible = useMemo(
-    () => (filter === "todos" ? books : books.filter((b) => b.status === filter)),
-    [books, filter],
-  );
+  // Más recientes primero: por fecha de lectura y, si no tiene (quiero leer / leyendo), por fecha de carga.
+  const visible = useMemo(() => {
+    const when = (b: Book) => Date.parse(b.readAt ?? b.addedAt ?? "") || 0;
+    const added = (b: Book) => Date.parse(b.addedAt ?? "") || 0;
+    return books
+      .filter((b) => filter === "todos" || b.status === filter)
+      .sort((x, y) => when(y) - when(x) || added(y) - added(x));
+  }, [books, filter]);
 
   const count = (f: Filter) =>
     f === "todos" ? books.length : books.filter((b) => b.status === f).length;
