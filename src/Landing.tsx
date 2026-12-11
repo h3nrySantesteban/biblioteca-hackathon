@@ -3,7 +3,7 @@ import { copy, detectLang, saveLang, type Lang } from "./i18n";
 import { sampleBooks } from "./data/sample";
 import { AuthModal } from "./components/AuthModal";
 import { useSession } from "./lib/useSession";
-import { supabase } from "./lib/supabase";
+import { UserMenu } from "./components/UserMenu";
 
 export default function Landing() {
   const [lang, setLang] = useState<Lang>(detectLang);
@@ -24,9 +24,12 @@ export default function Landing() {
     <div className="landing">
       <div className="landing-top">
         {session ? (
-          <button className="lang" onClick={() => supabase.auth.signOut()}>
-            {t.auth.signOut}
-          </button>
+          <UserMenu
+            userId={session.user.id}
+            email={session.user.email}
+            signOutLabel={t.auth.signOut}
+            accountLabel={t.auth.account}
+          />
         ) : (
           <button className="lang login" onClick={() => setShowAuth(true)}>
             {t.auth.login}

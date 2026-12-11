@@ -365,3 +365,32 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
   .result { padding: 10px; }
   .results { max-height: 38vh; }
 }
+
+/* ---------- Avatar y menú de usuario ---------- */
+.user-menu { position: relative; flex: none; }
+.avatar-btn {
+  width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; display: grid; place-items: center; overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.avatar-btn:hover, .avatar-btn[aria-expanded="true"] { border-color: var(--ink); }
+.avatar-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.avatar-btn img { width: 100%; height: 100%; display: block; }
+.avatar-initial { font-weight: 600; font-size: .95rem; color: var(--ink); }
+
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 200px; max-width: 80vw;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+  box-shadow: 0 12px 32px #00000026;
+}
+.menu-email { margin: 0; padding: 8px 10px; font-size: .8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.menu-item {
+  display: block; width: 100%; text-align: left; background: none; border: none; border-radius: 6px;
+  padding: 9px 10px; font: inherit; font-size: .9rem; color: var(--ink); cursor: pointer;
+}
+.menu-item:hover, .menu-item:focus-visible { background: #f4f3ee; outline: none; }
+
+@media (max-width: 640px) {
+  .avatar-btn { width: 40px; height: 40px; }
+  .menu-item { padding: 12px 10px; }
+}

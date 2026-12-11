@@ -49,6 +49,7 @@ export interface Copy {
   auth: {
     login: string;
     signOut: string;
+    account: string;
     titleIn: string;
     titleUp: string;
     email: string;
@@ -83,7 +84,8 @@ export const copy: Record<Lang, Copy> = {
     ctaHint: "Proyecto de hackathon",
     auth: {
       login: "Ingresar",
-      signOut: "Salir",
+      signOut: "Cerrar sesión",
+      account: "Mi cuenta",
       titleIn: "Ingresá a tu biblioteca",
       titleUp: "Creá tu cuenta",
       email: "Email",
@@ -116,6 +118,7 @@ export const copy: Record<Lang, Copy> = {
     auth: {
       login: "Sign in",
       signOut: "Sign out",
+      account: "My account",
       titleIn: "Sign in to your library",
       titleUp: "Create your account",
       email: "Email",

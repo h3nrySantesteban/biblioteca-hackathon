@@ -3,7 +3,8 @@ import type { Book, BookStatus } from "./types";
 import { sampleBooks } from "./data/sample";
 import { Shelf } from "./components/Shelf";
 import { AddBookModal } from "./components/AddBookModal";
-import { supabase } from "./lib/supabase";
+import { UserMenu } from "./components/UserMenu";
+import { useSession } from "./lib/useSession";
 import { deleteBook, fetchBooks, insertBooks, updateBookStatus } from "./lib/books";
 
 type Filter = "todos" | BookStatus;
@@ -15,6 +16,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 export default function App() {
+  const { session } = useSession();
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -94,15 +96,16 @@ export default function App() {
         <button className="add" onClick={() => setAdding(true)}>
           + Agregar libro
         </button>
-        <button
-          className="add"
-          onClick={async () => {
-            await supabase.auth.signOut();
-            window.location.hash = "";
-          }}
-        >
-          Salir
-        </button>
+        {session && (
+          <UserMenu
+            userId={session.user.id}
+            email={session.user.email}
+            signOutLabel="Cerrar sesión"
+            onSignedOut={() => {
+              window.location.hash = "";
+            }}
+          />
+        )}
       </header>
 
       <main>
