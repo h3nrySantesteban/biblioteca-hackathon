@@ -3,6 +3,7 @@ import type { Book, BookStatus } from "./types";
 import { sampleBooks } from "./data/sample";
 import { Shelf } from "./components/Shelf";
 import { AddBookModal } from "./components/AddBookModal";
+import { BookDetail } from "./components/BookDetail";
 import { UserMenu } from "./components/UserMenu";
 import { useSession } from "./lib/useSession";
 import { deleteBook, fetchBooks, insertBooks, updateBookStatus } from "./lib/books";
@@ -139,30 +140,13 @@ export default function App() {
       )}
 
       {selected && (
-        <div className="overlay" onClick={() => setSelected(null)}>
-          <div className="detail" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h2>{selected.title}</h2>
-            <p className="authors">{selected.authors.join(", ")}</p>
-            <p>
-              <span className={`badge ${selected.status === "leído" ? "read" : "want"}`}>
-                {selected.status}
-              </span>{" "}
-              <span className="badge">{selected.format}</span>
-            </p>
-            {selected.isbn && <p className="meta">ISBN {selected.isbn}</p>}
-            <div className="detail-actions">
-              <button className="close" onClick={() => toggleStatus(selected)}>
-                {selected.status === "leído" ? "Pasar a quiero leer" : "Marcar como leído"}
-              </button>
-              <button className="link" onClick={() => remove(selected)}>
-                Eliminar
-              </button>
-              <button className="link muted" onClick={() => setSelected(null)}>
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
+        <BookDetail
+          key={selected.id}
+          book={selected}
+          onToggleStatus={toggleStatus}
+          onDelete={remove}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   );

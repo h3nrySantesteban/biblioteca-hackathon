@@ -12,9 +12,10 @@ interface BookRow {
   cover: string | null;
   pages: number | null;
   publisher: string | null;
+  created_at: string;
 }
 
-const COLUMNS = "id,title,authors,status,format,source,isbn,cover,pages,publisher";
+const COLUMNS = "id,title,authors,status,format,source,isbn,cover,pages,publisher,created_at";
 
 const fromRow = (r: BookRow): Book => ({
   id: r.id,
@@ -27,6 +28,7 @@ const fromRow = (r: BookRow): Book => ({
   cover: r.cover ?? undefined,
   pages: r.pages ?? undefined,
   publisher: r.publisher ?? undefined,
+  addedAt: r.created_at,
 });
 
 // `user_id` lo completa la base (auth.uid()), y RLS limita todo al usuario actual.

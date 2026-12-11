@@ -13,4 +13,6 @@ export interface Book {
   cover?: string;
   pages?: number;
   publisher?: string;
+  /** Fecha de alta (ISO), la completa la base de datos. */
+  addedAt?: string;
 }
