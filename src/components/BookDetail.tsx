@@ -8,6 +8,7 @@ const SOURCE_LABEL: Record<BookSource, string> = {
   búsqueda: "Búsqueda por título",
   manual: "Carga manual",
   visión: "Foto de portada",
+  epub: "Importado de EPUB",
 };
 
 function formatDate(iso?: string): string | null {

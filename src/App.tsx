@@ -3,6 +3,7 @@ import type { Book, BookStatus } from "./types";
 import { sampleBooks } from "./data/sample";
 import { Shelf } from "./components/Shelf";
 import { AddBookModal } from "./components/AddBookModal";
+import { ImportEpubModal } from "./components/ImportEpubModal";
 import { BookDetail } from "./components/BookDetail";
 import { UserMenu } from "./components/UserMenu";
 import { useSession } from "./lib/useSession";
@@ -30,6 +31,7 @@ export default function App() {
   const [filter, setFilter] = useState<Filter>("todos");
   const [selected, setSelected] = useState<Book | null>(null);
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -120,6 +122,9 @@ export default function App() {
         <button className="add" onClick={() => setAdding(true)}>
           + Agregar libro
         </button>
+        <button className="link import-btn" onClick={() => setImporting(true)}>
+          Importar EPUBs
+        </button>
         {session && (
           <UserMenu
             userId={session.user.id}
@@ -153,6 +158,14 @@ export default function App() {
 
         <Shelf books={visible} onSelect={setSelected} />
       </main>
+
+      {importing && (
+        <ImportEpubModal
+          existing={books}
+          onImported={(created) => setBooks((prev) => [...prev, ...created])}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       {adding && (
         <AddBookModal

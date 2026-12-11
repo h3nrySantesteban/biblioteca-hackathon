@@ -457,3 +457,23 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 .month-picker.compact select { padding: 5px 8px; font-size: .88rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .icon-btn.ok { color: #1a7f37; }
+
+/* ---------- Importar EPUBs ---------- */
+.import-btn { white-space: nowrap; }
+.dropzone {
+  display: grid; gap: 4px; justify-items: center; text-align: center; padding: 32px 16px; font: inherit; color: var(--ink);
+  background: #faf9f6; border: 1.5px dashed #b9b5a8; border-radius: 10px; cursor: pointer;
+}
+.dropzone span { font-size: .85rem; color: var(--muted); }
+.dropzone:hover, .dropzone.drag { border-color: var(--ink); background: #f3f1ea; }
+.import-progress { display: grid; gap: 8px; font-size: .9rem; color: var(--muted); }
+.import-progress progress { width: 100%; height: 8px; accent-color: var(--ink); }
+.import-list { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.import-list li { border-bottom: 1px solid var(--line); }
+.import-list li:last-child { border-bottom: none; }
+.import-list li.muted { opacity: .6; }
+.detail.add-modal .import-list label { flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px; color: var(--ink); font-size: .9rem; cursor: pointer; }
+.detail.add-modal .import-list input { width: auto; flex: none; }
+.import-text { display: grid; min-width: 0; }
+.import-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-text small { color: var(--muted); }
