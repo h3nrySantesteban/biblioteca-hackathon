@@ -174,12 +174,14 @@ export default function App() {
             />
           )}
         </nav>
-        <button className="add" onClick={() => setAdding(true)}>
-          + Agregar libro
-        </button>
-        <button className="link import-btn" onClick={() => setImporting(true)}>
-          Importar EPUBs
-        </button>
+        <div className="actions">
+          <button className="add" onClick={() => setAdding(true)}>
+            + Agregar libro
+          </button>
+          <button className="link import-btn" onClick={() => setImporting(true)}>
+            Importar EPUBs
+          </button>
+        </div>
         {session && (
           <UserMenu
             userId={session.user.id}
