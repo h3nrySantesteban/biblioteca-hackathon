@@ -118,3 +118,14 @@
 
 /* La barra superior se alinea con la columna de contenido (borde derecho de la última demo). */
 .landing-top { width: 100%; max-width: 980px; margin: 0 auto; box-sizing: border-box; }
+
+/* Ingresar con protagonismo: a la derecha del texto, entre el título y las demos. */
+.lead-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.lead-row .landing-lead { flex: 1; }
+@media (min-width: 641px) {
+  .lead-row .cta { align-self: center; padding: 16px 34px; font-size: 1.15rem; border-radius: 10px; box-shadow: 0 6px 18px #00000026; white-space: nowrap; }
+}
+@media (max-width: 640px) {
+  .lead-row { display: contents; }
+  .lead-row .cta { order: 10; }
+}

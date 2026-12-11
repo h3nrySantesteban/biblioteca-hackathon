@@ -54,19 +54,21 @@ export default function Landing() {
         <h1 className="landing-title">
           {t.title[0]} <strong>{t.title[1]}</strong>
         </h1>
-        <p className="landing-lead">{t.lead}</p>
+        <div className="lead-row">
+          <p className="landing-lead">{t.lead}</p>
+          {session ? (
+            <a className="cta" href="#/app">
+              {t.cta} →
+            </a>
+          ) : (
+            <button className="cta" onClick={() => setShowAuth(true)}>
+              {t.auth.login} →
+            </button>
+          )}
+        </div>
 
         <Demos lang={lang} items={t.points} />
 
-        {session ? (
-          <a className="cta" href="#/app">
-            {t.cta} →
-          </a>
-        ) : (
-          <button className="cta" onClick={() => setShowAuth(true)}>
-            {t.auth.login} →
-          </button>
-        )}
       </div>
 
       {showAuth && !session && <AuthModal t={t.auth} onClose={() => setShowAuth(false)} />}
