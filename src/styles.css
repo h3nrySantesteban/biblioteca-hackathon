@@ -519,9 +519,6 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 
 /* ---------- Filtros combinables y barra que recorre las categorías ---------- */
 .tabs { position: relative; }
-.tabs.sweeping .tab.active { border-bottom-color: transparent; }
-.tabs.sweeping .tab { color: var(--ink); }
-.tab-sweep { position: absolute; bottom: 0; height: 1.5px; background: var(--ink); transition: width .5s cubic-bezier(.65,0,.35,1); pointer-events: none; }
 
 /* ---------- Barra superior en teléfono: título a la izquierda, avatar a la derecha, acciones abajo ---------- */
 .actions { display: contents; }
@@ -540,3 +537,13 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
   .actions .import-btn { flex: 1; min-height: 46px; display: grid; place-items: center; text-align: center; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: .95rem; }
   main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
+
+/* Barra de selección: una por pestaña, con escala 0↔1; el recorrido las encadena. */
+.tab { position: relative; }
+.tab.active { border-bottom-color: transparent; }
+.tab-bar {
+  position: absolute; left: 0; bottom: 0; height: 1.5px; width: 100%; background: var(--ink);
+  transform-origin: left center; transition: transform .25s cubic-bezier(.4,0,.2,1), width .2s; pointer-events: none;
+}
+.tab-bar.ext { width: calc(100% + 20px); }
+@media (max-width: 640px) { .tab-bar.ext { width: calc(100% + 18px); } }
