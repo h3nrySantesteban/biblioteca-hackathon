@@ -72,14 +72,16 @@ export default function App() {
     p1.gaps[2] = { ...gaps[2], on: true, delay: 0, dur: G, origin: "right" };
     p1.gaps[1] = { ...gaps[1], on: true, delay: G, dur: G, origin: "right" };
     const d1 = 2 * G;
-    setSweep(p1);
+    // Los huecos se montan apagados y se encienden en el siguiente cuadro, para que la transición se vea.
+    setSweep(base());
+    at(40, () => setSweep(p1));
 
     // Fase 2: se extiende hacia la izquierda, cruza el hueco y subraya Todos.
     const p2 = JSON.parse(JSON.stringify(p1)) as typeof p1;
     p2.gaps[0] = { ...gaps[0], on: true, delay: 0, dur: G, origin: "right" };
     p2.bars[order[0]] = mk(true, G, W[0], "right");
     const d2 = G + t(W[0]);
-    at(d1 + 120, () => setSweep(p2));
+    at(40 + d1 + 120, () => setSweep(p2));
 
     // Fase 3: se va de las demás categorías, de derecha a izquierda, y queda solo Todos.
     const p3 = JSON.parse(JSON.stringify(p2)) as typeof p2;
@@ -97,7 +99,7 @@ export default function App() {
     leave(p3.gaps[1], gaps[1].width);
     leave(p3.bars[cats[0]], W[1]);
     leave(p3.gaps[0], gaps[0].width);
-    const t3 = d1 + 120 + d2 + 220;
+    const t3 = 40 + d1 + 120 + d2 + 220;
     at(t3, () => setSweep(p3));
     at(t3 + t(acc) + 120, () => {
       setSweep(null);
