@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import type { Book, BookStatus } from "../types";
+import { currentMonthIso } from "./readDate";
 
 interface BookRow {
   id: string;
@@ -12,10 +13,11 @@ interface BookRow {
   cover: string | null;
   pages: number | null;
   publisher: string | null;
+  read_at: string | null;
   created_at: string;
 }
 
-const COLUMNS = "id,title,authors,status,format,source,isbn,cover,pages,publisher,created_at";
+const COLUMNS = "id,title,authors,status,format,source,isbn,cover,pages,publisher,read_at,created_at";
 
 const fromRow = (r: BookRow): Book => ({
   id: r.id,
@@ -28,6 +30,7 @@ const fromRow = (r: BookRow): Book => ({
   cover: r.cover ?? undefined,
   pages: r.pages ?? undefined,
   publisher: r.publisher ?? undefined,
+  readAt: r.read_at ?? undefined,
   addedAt: r.created_at,
 });
 
@@ -42,6 +45,8 @@ const toRow = (b: Omit<Book, "id">) => ({
   cover: b.cover ?? null,
   pages: b.pages ?? null,
   publisher: b.publisher ?? null,
+  // La base exige fecha si el libro está leído (y la prohíbe si no): por defecto, el mes actual.
+  read_at: b.status === "leído" ? (b.readAt ?? currentMonthIso()) : null,
 });
 
 export async function fetchBooks(): Promise<Book[]> {
@@ -62,8 +67,22 @@ export async function insertBooks(books: Omit<Book, "id">[]): Promise<Book[]> {
   return (data as BookRow[]).map(fromRow);
 }
 
-export async function updateBookStatus(id: string, status: BookStatus): Promise<void> {
-  const { error } = await supabase.from("books").update({ status }).eq("id", id);
+/** Cambia el estado. Un libro "leído" requiere mes y año de lectura; "quiero leer" la borra. */
+export async function updateBookStatus(
+  id: string,
+  status: BookStatus,
+  readAt?: string,
+): Promise<void> {
+  if (status === "leído" && !readAt) throw new Error("Falta la fecha de lectura (mes y año).");
+  const { error } = await supabase
+    .from("books")
+    .update({ status, read_at: status === "leído" ? readAt : null })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function updateReadDate(id: string, readAt: string): Promise<void> {
+  const { error } = await supabase.from("books").update({ read_at: readAt }).eq("id", id);
   if (error) throw error;
 }
 

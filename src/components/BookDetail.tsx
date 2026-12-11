@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { Book, BookSource } from "../types";
+import { currentMonthIso, formatMonth } from "../lib/readDate";
+import { MonthYearPicker } from "./MonthYearPicker";
 
 const SOURCE_LABEL: Record<BookSource, string> = {
   isbn: "Escaneo de ISBN",
@@ -18,17 +20,26 @@ function formatDate(iso?: string): string | null {
 
 interface Props {
   book: Book;
-  onToggleStatus: (book: Book) => void;
+  /** Marcar como leído exige mes y año ("YYYY-MM-01"). */
+  onMarkRead: (book: Book, readAt: string) => void;
+  onMarkWant: (book: Book) => void;
+  onChangeReadDate: (book: Book, readAt: string) => void;
   onDelete: (book: Book) => void;
   onClose: () => void;
 }
 
-export function BookDetail({ book, onToggleStatus, onDelete, onClose }: Props) {
+type Mode = "view" | "markRead" | "editDate";
+
+export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onDelete, onClose }: Props) {
   const [coverFailed, setCoverFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [mode, setMode] = useState<Mode>("view");
+  // Por defecto, el mes y el año actuales.
+  const [pickedDate, setPickedDate] = useState(currentMonthIso());
 
   const added = formatDate(book.addedAt);
   const rows: { label: string; value: string }[] = [
+    book.readAt ? { label: "Leído en", value: formatMonth(book.readAt) } : null,
     book.isbn ? { label: "ISBN", value: book.isbn } : null,
     book.publisher ? { label: "Editorial", value: book.publisher } : null,
     book.pages ? { label: "Páginas", value: String(book.pages) } : null,
@@ -36,6 +47,20 @@ export function BookDetail({ book, onToggleStatus, onDelete, onClose }: Props) {
     { label: "Origen", value: SOURCE_LABEL[book.source] },
     added ? { label: "Agregado", value: added } : null,
   ].filter((r): r is { label: string; value: string } => r !== null);
+
+  const startMarkRead = () => {
+    setPickedDate(currentMonthIso());
+    setMode("markRead");
+  };
+  const startEditDate = () => {
+    setPickedDate(book.readAt ?? currentMonthIso());
+    setMode("editDate");
+  };
+  const confirmDate = () => {
+    if (mode === "markRead") onMarkRead(book, pickedDate);
+    else onChangeReadDate(book, pickedDate);
+    setMode("view");
+  };
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -79,30 +104,59 @@ export function BookDetail({ book, onToggleStatus, onDelete, onClose }: Props) {
           ))}
         </dl>
 
-        <div className="detail-actions">
-          <button className="close" onClick={() => onToggleStatus(book)}>
-            {book.status === "leído" ? "Pasar a quiero leer" : "Marcar como leído"}
-          </button>
-          {confirmDelete ? (
-            <>
-              <button className="link danger" onClick={() => onDelete(book)}>
-                Sí, eliminar
+        {mode !== "view" ? (
+          <div className="date-step">
+            <MonthYearPicker
+              value={pickedDate}
+              onChange={setPickedDate}
+              label={mode === "markRead" ? "¿Cuándo lo leíste? (obligatorio)" : "Cambiar fecha de lectura"}
+            />
+            <div className="detail-actions">
+              <button className="close" onClick={confirmDate}>
+                {mode === "markRead" ? "Marcar como leído" : "Guardar fecha"}
               </button>
-              <button className="link muted" onClick={() => setConfirmDelete(false)}>
-                No
+              <button className="link muted" onClick={() => setMode("view")}>
+                Cancelar
               </button>
-            </>
-          ) : (
-            <>
-              <button className="link" onClick={() => setConfirmDelete(true)}>
-                Eliminar
+            </div>
+          </div>
+        ) : (
+          <div className="detail-actions">
+            {book.status === "leído" ? (
+              <button className="close" onClick={() => onMarkWant(book)}>
+                Pasar a quiero leer
               </button>
-              <button className="link muted" onClick={onClose}>
-                Cerrar
+            ) : (
+              <button className="close" onClick={startMarkRead}>
+                Marcar como leído
               </button>
-            </>
-          )}
-        </div>
+            )}
+            {book.status === "leído" && (
+              <button className="link" onClick={startEditDate}>
+                Cambiar fecha
+              </button>
+            )}
+            {confirmDelete ? (
+              <>
+                <button className="link danger" onClick={() => onDelete(book)}>
+                  Sí, eliminar
+                </button>
+                <button className="link muted" onClick={() => setConfirmDelete(false)}>
+                  No
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="link" onClick={() => setConfirmDelete(true)}>
+                  Eliminar
+                </button>
+                <button className="link muted" onClick={onClose}>
+                  Cerrar
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

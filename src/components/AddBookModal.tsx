@@ -9,6 +9,8 @@ import {
   type SearchResult,
 } from "../lib/lookup";
 import { Scanner } from "./Scanner";
+import { MonthYearPicker } from "./MonthYearPicker";
+import { currentMonthIso } from "../lib/readDate";
 
 interface Props {
   existingIsbns: string[];
@@ -41,6 +43,8 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
   const [draft, setDraft] = useState<BookDraft>(EMPTY);
   const [authorsText, setAuthorsText] = useState("");
   const [pagesText, setPagesText] = useState("");
+  // Mes y año de lectura: obligatorio si el libro se carga como "leído". Por defecto, el actual.
+  const [readAt, setReadAt] = useState(currentMonthIso());
 
   // Búsqueda por título/autor.
   const [query, setQuery] = useState("");
@@ -89,6 +93,7 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
     setDraft(d);
     setAuthorsText(d.authors.join(", "));
     setPagesText(d.pages ? String(d.pages) : "");
+    setReadAt(currentMonthIso());
     setNotice(message);
     setError(null);
     setStep("form");
@@ -175,6 +180,7 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
           authors: authorsText.split(",").map((a) => a.trim()).filter(Boolean),
           pages: Number.isFinite(pages) && pages > 0 ? Math.round(pages) : undefined,
           isbn: draft.isbn?.trim() || undefined,
+          readAt: draft.status === "leído" ? readAt : undefined,
         },
       ]);
       onAdded(created);
@@ -357,6 +363,10 @@ export function AddBookModal({ existingIsbns, onAdded, onClose }: Props) {
                 </select>
               </label>
             </div>
+            {draft.status === "leído" && (
+              <MonthYearPicker value={readAt} onChange={setReadAt} label="¿Cuándo lo leíste? (obligatorio)" />
+            )}
+
             <div className="add-row">
               <label>
                 ISBN

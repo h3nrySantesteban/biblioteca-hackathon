@@ -13,6 +13,8 @@ export interface Book {
   cover?: string;
   pages?: number;
   publisher?: string;
+  /** Mes y año de lectura ("YYYY-MM-01"). Obligatorio si status es "leído". */
+  readAt?: string;
   /** Fecha de alta (ISO), la completa la base de datos. */
   addedAt?: string;
 }

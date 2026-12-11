@@ -6,7 +6,13 @@ import { AddBookModal } from "./components/AddBookModal";
 import { BookDetail } from "./components/BookDetail";
 import { UserMenu } from "./components/UserMenu";
 import { useSession } from "./lib/useSession";
-import { deleteBook, fetchBooks, insertBooks, updateBookStatus } from "./lib/books";
+import {
+  deleteBook,
+  fetchBooks,
+  insertBooks,
+  updateBookStatus,
+  updateReadDate,
+} from "./lib/books";
 
 type Filter = "todos" | BookStatus;
 
@@ -56,12 +62,29 @@ export default function App() {
       setBooks((prev) => [...prev, ...created]);
     });
 
-  const toggleStatus = (book: Book) =>
+  const patchBook = (book: Book, changes: Partial<Book>) => {
+    const updated = { ...book, ...changes };
+    setBooks((prev) => prev.map((b) => (b.id === book.id ? updated : b)));
+    setSelected(updated);
+  };
+
+  // Marcar como leído exige mes y año de lectura.
+  const markRead = (book: Book, readAt: string) =>
     run(async () => {
-      const next: BookStatus = book.status === "leído" ? "quiero leer" : "leído";
-      await updateBookStatus(book.id, next);
-      setBooks((prev) => prev.map((b) => (b.id === book.id ? { ...b, status: next } : b)));
-      setSelected({ ...book, status: next });
+      await updateBookStatus(book.id, "leído", readAt);
+      patchBook(book, { status: "leído", readAt });
+    });
+
+  const markWant = (book: Book) =>
+    run(async () => {
+      await updateBookStatus(book.id, "quiero leer");
+      patchBook(book, { status: "quiero leer", readAt: undefined });
+    });
+
+  const changeReadDate = (book: Book, readAt: string) =>
+    run(async () => {
+      await updateReadDate(book.id, readAt);
+      patchBook(book, { readAt });
     });
 
   const remove = (book: Book) =>
@@ -143,7 +166,9 @@ export default function App() {
         <BookDetail
           key={selected.id}
           book={selected}
-          onToggleStatus={toggleStatus}
+          onMarkRead={markRead}
+          onMarkWant={markWant}
+          onChangeReadDate={changeReadDate}
           onDelete={remove}
           onClose={() => setSelected(null)}
         />
