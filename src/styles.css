@@ -507,3 +507,12 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 .del-zone.confirm .no-btn { opacity: 1; transform: scale(1); pointer-events: auto; transition-delay: .14s; }
 .no-btn:hover { background: #0000000d; }
 @media (prefers-reduced-motion: reduce) { .del-btn, .del-btn > *, .no-btn { transition-duration: .01s !important; transition-delay: 0s !important; } }
+
+/* ---------- Marcadores de libro (badges de estado) ---------- */
+.wish-heart, .reading-badge {
+  top: 0; right: 9px; width: 24px; height: 32px; border-radius: 2px 2px 0 0;
+  box-shadow: none; align-content: start; padding-top: 6px; box-sizing: border-box; color: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.wish-heart { background: #e0245e; }
+.reading-badge { background: #1a9d4a; }
