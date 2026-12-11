@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Book, BookSource } from "../types";
 import { currentMonthIso, formatMonth } from "../lib/readDate";
 import { MonthYearPicker } from "./MonthYearPicker";
@@ -34,6 +34,21 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
   const [coverFailed, setCoverFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [mode, setMode] = useState<Mode>("view");
+  const [closing, setClosing] = useState(false);
+
+  // Cierra con animación de bajada y recién después avisa al padre.
+  const dismiss = (then: () => void) => {
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(then, 220);
+  };
+  const close = () => dismiss(onClose);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   // Por defecto, el mes y el año actuales.
   const [pickedDate, setPickedDate] = useState(currentMonthIso());
 
@@ -63,7 +78,7 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
   };
 
   return (
-    <div className="overlay" onClick={onClose}>
+    <div className={`overlay${closing ? " closing" : ""}`} onClick={close}>
       <div
         className="detail book-detail"
         onClick={(e) => e.stopPropagation()}
@@ -71,6 +86,11 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
         aria-modal="true"
         aria-label={book.title}
       >
+        <button className="icon-btn" onClick={close} aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
         <div className="detail-head">
           {book.cover && !coverFailed ? (
             <img
@@ -98,7 +118,16 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
         <dl className="detail-facts">
           {rows.map((r) => (
             <div key={r.label}>
-              <dt>{r.label}</dt>
+              <dt>
+                {r.label}
+                {r.label === "Leído en" && mode === "view" && (
+                  <button className="edit-date" onClick={startEditDate} aria-label="Cambiar fecha de lectura" title="Cambiar fecha">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" />
+                    </svg>
+                  </button>
+                )}
+              </dt>
               <dd>{r.value}</dd>
             </div>
           ))}
@@ -131,14 +160,9 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
                 Marcar como leído
               </button>
             )}
-            {book.status === "leído" && (
-              <button className="link" onClick={startEditDate}>
-                Cambiar fecha
-              </button>
-            )}
             {confirmDelete ? (
               <>
-                <button className="link danger" onClick={() => onDelete(book)}>
+                <button className="link danger" onClick={() => dismiss(() => onDelete(book))}>
                   Sí, eliminar
                 </button>
                 <button className="link muted" onClick={() => setConfirmDelete(false)}>
@@ -147,11 +171,10 @@ export function BookDetail({ book, onMarkRead, onMarkWant, onChangeReadDate, onD
               </>
             ) : (
               <>
-                <button className="link" onClick={() => setConfirmDelete(true)}>
-                  Eliminar
-                </button>
-                <button className="link muted" onClick={onClose}>
-                  Cerrar
+                <button className="icon-btn trash" onClick={() => setConfirmDelete(true)} aria-label="Eliminar libro" title="Eliminar">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                  </svg>
                 </button>
               </>
             )}

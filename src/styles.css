@@ -419,3 +419,31 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
 .month-picker select:focus { outline: none; border-color: var(--ink); }
 .date-step { display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 640px) { .month-picker select { font-size: 16px; padding: 10px; } }
+
+/* ---------- Detalle: animación, cerrar, papelera y lápiz ---------- */
+.overlay { animation: ov-in .2s ease-out both; }
+.overlay.closing { animation: ov-out .22s ease-in both; }
+.overlay > .detail { animation: sheet-up .28s cubic-bezier(.2,.8,.2,1) both; }
+.overlay.closing > .detail { animation: sheet-down .22s ease-in both; }
+@keyframes ov-in { from { opacity: 0 } }
+@keyframes ov-out { to { opacity: 0 } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(48px) } }
+@keyframes sheet-down { to { opacity: 0; transform: translateY(48px) } }
+@media (max-width: 640px) {
+  @keyframes sheet-up { from { transform: translateY(110%) } }
+  @keyframes sheet-down { to { transform: translateY(110%) } }
+}
+@media (prefers-reduced-motion: reduce) { .overlay, .overlay > .detail { animation-duration: .01s !important; } }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  background: none; border: none; border-radius: 50%; color: var(--ink); cursor: pointer;
+}
+.icon-btn:hover { background: #0000000d; }
+.book-detail > .icon-btn { align-self: flex-start; margin: -10px 0 -6px -10px; }
+.icon-btn.trash { color: #b3261e; margin-left: auto; }
+.edit-date {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 4px; padding: 0;
+  vertical-align: middle; background: none; border: none; border-radius: 50%; color: var(--muted); cursor: pointer;
+}
+.edit-date:hover { color: var(--ink); background: #0000000d; }
