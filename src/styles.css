@@ -545,5 +545,4 @@ button.cta { border: none; font: inherit; font-size: .95rem; font-weight: 500; c
   position: absolute; left: 0; bottom: 0; height: 1.5px; width: 100%; background: var(--ink);
   transform-origin: left center; transition: transform .25s cubic-bezier(.4,0,.2,1), width .2s; pointer-events: none;
 }
-.tab-bar.ext { width: calc(100% + 20px); }
-@media (max-width: 640px) { .tab-bar.ext { width: calc(100% + 18px); } }
+.gap-bar { bottom: 1.5px; }

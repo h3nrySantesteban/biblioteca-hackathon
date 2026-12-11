@@ -31,10 +31,13 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   // Filtros combinables: lista vacía = "Todos".
   const [filters, setSelectedFilters] = useState<BookStatus[]>([]);
-  // Cada pestaña lleva su propia barra (escala 0↔1). Durante el recorrido se controlan todas a la vez
-  // con retardos escalonados, así parece una única barra que avanza y se borra.
-  type Bar = { on: boolean; delay: number; dur: number };
-  const [sweep, setSweep] = useState<{ bars: Record<string, Bar>; ext: boolean } | null>(null);
+  // Cada pestaña lleva su propia barra (escala 0↔1) y entre pestañas hay tramos "gap". Al elegir
+  // las tres categorías, esas mismas piezas se encadenan para que parezca una sola barra:
+  // 1) llena los huecos entre categorías, 2) se extiende a la izquierda hasta subrayar Todos,
+  // 3) se va de las demás categorías (de derecha a izquierda) y queda solo bajo Todos.
+  type Piece = { on: boolean; delay: number; dur: number; origin: "left" | "right" };
+  type Gap = Piece & { left: number; width: number };
+  const [sweep, setSweep] = useState<{ bars: Record<string, Piece>; gaps: Gap[] } | null>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -44,24 +47,58 @@ export default function App() {
     if (f === "todos") return setSelectedFilters([]);
     const next = filters.includes(f) ? filters.filter((x) => x !== f) : [...filters, f];
     if (next.length < 3) return setSelectedFilters(next);
-
-    // Se eligieron las tres: la barra recorre todas las categorías de izquierda a derecha
-    // y luego se borra de derecha a izquierda hasta quedar solo bajo "Todos".
     setSelectedFilters(next);
+
     const order = FILTERS.map((x) => x.value as string);
-    const widths = order.map((v) => (tabRefs.current[v]?.offsetWidth ?? 0) + 20);
-    const total = widths.reduce((a, b) => a + b, 0) || 1;
-    const MS = 520;
-    const dur = widths.map((w) => (w / total) * MS);
-    const forward = order.map((v, k) => [v, { on: true, delay: dur.slice(0, k).reduce((a, b) => a + b, 0), dur: dur[k] }] as const);
-    const backward = order.map((v, k) => {
-      const after = dur.slice(k + 1).reduce((a, b) => a + b, 0); // las de la derecha se borran antes
-      return [v, { on: k === 0, delay: after, dur: dur[k] }] as const;
-    });
+    const el = order.map((v) => tabRefs.current[v]);
+    if (el.some((e) => !e)) return setSelectedFilters([]);
+    const L = el.map((e) => e!.offsetLeft);
+    const W = el.map((e) => e!.offsetWidth);
+    const R = L.map((l, k) => l + W[k]);
+    const gaps = [0, 1, 2].map((k) => ({ left: R[k], width: L[k + 1] - R[k] })); // 0: Todos–Leídos, 1: Leídos–Leyendo, 2: Leyendo–Quiero
+    const V = 0.45; // píxeles por milisegundo
+    const t = (px: number) => px / V;
+    const mk = (on: boolean, delay: number, px: number, origin: "left" | "right" = "left"): Piece => ({ on, delay, dur: t(px), origin });
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
-    setSweep({ bars: Object.fromEntries(forward), ext: true });
-    at(MS + 200, () => setSweep({ bars: Object.fromEntries(backward), ext: true }));
-    at(2 * MS + 300, () => {
+    const cats = order.slice(1);
+    const base = (): { bars: Record<string, Piece>; gaps: Gap[] } => ({
+      bars: Object.fromEntries(order.map((v, k) => [v, mk(k > 0, 0, W[k])])),
+      gaps: gaps.map((g) => ({ ...g, ...mk(false, 0, g.width) })),
+    });
+
+    // Fase 1: llena los huecos entre categorías, de izquierda a derecha.
+    const p1 = base();
+    p1.gaps[1] = { ...gaps[1], ...mk(true, 0, gaps[1].width) };
+    p1.gaps[2] = { ...gaps[2], ...mk(true, t(R[2] - R[1]), gaps[2].width) };
+    const d1 = t(gaps[2].left + gaps[2].width - R[1]);
+    setSweep(p1);
+
+    // Fase 2: se extiende hacia la izquierda, cruza el hueco y subraya Todos.
+    const p2 = JSON.parse(JSON.stringify(p1)) as typeof p1;
+    p2.gaps[0] = { ...gaps[0], ...mk(true, 0, gaps[0].width, "right") };
+    p2.bars[order[0]] = mk(true, t(gaps[0].width), W[0], "right");
+    const d2 = t(gaps[0].width + W[0]);
+    at(d1 + 120, () => setSweep(p2));
+
+    // Fase 3: se va de las demás categorías, de derecha a izquierda, y queda solo Todos.
+    const p3 = JSON.parse(JSON.stringify(p2)) as typeof p2;
+    let acc = 0;
+    const leave = (pc: Piece, px: number) => {
+      pc.on = false;
+      pc.origin = "left";
+      pc.delay = t(acc);
+      pc.dur = t(px);
+      acc += px;
+    };
+    leave(p3.bars[cats[2]], W[3]);
+    leave(p3.gaps[2], gaps[2].width);
+    leave(p3.bars[cats[1]], W[2]);
+    leave(p3.gaps[1], gaps[1].width);
+    leave(p3.bars[cats[0]], W[1]);
+    leave(p3.gaps[0], gaps[0].width);
+    const t3 = d1 + 120 + d2 + 220;
+    at(t3, () => setSweep(p3));
+    at(t3 + t(acc) + 120, () => {
       setSweep(null);
       setSelectedFilters([]);
     });
@@ -175,22 +212,35 @@ export default function App() {
               {(() => {
                 const active = f.value === "todos" ? filters.length === 0 : filters.includes(f.value as BookStatus);
                 const bar = sweep?.bars[f.value];
-                const on = bar ? bar.on : active;
-                const last = f.value === FILTERS[FILTERS.length - 1].value;
                 return (
                   <span
-                    className={`tab-bar${sweep && !last ? " ext" : ""}`}
+                    className="tab-bar"
                     aria-hidden="true"
                     style={{
-                      transform: `scaleX(${on ? 1 : 0})`,
-                      transitionDuration: bar ? `${bar.dur}ms` : undefined,
-                      transitionDelay: bar ? `${bar.delay}ms` : undefined,
-                      transitionTimingFunction: bar ? "linear" : undefined,
+                      transform: `scaleX(${(bar ? bar.on : active) ? 1 : 0})`,
+                      transformOrigin: bar?.origin === "right" ? "right center" : "left center",
+                      ...(bar ? { transitionDuration: `${bar.dur}ms`, transitionDelay: `${bar.delay}ms`, transitionTimingFunction: "linear" } : {}),
                     }}
                   />
                 );
               })()}
             </button>
+          ))}
+          {sweep?.gaps.map((g, k) => (
+            <span
+              key={k}
+              className="tab-bar gap-bar"
+              aria-hidden="true"
+              style={{
+                left: g.left,
+                width: g.width,
+                transform: `scaleX(${g.on ? 1 : 0})`,
+                transformOrigin: g.origin === "right" ? "right center" : "left center",
+                transitionDuration: `${g.dur}ms`,
+                transitionDelay: `${g.delay}ms`,
+                transitionTimingFunction: "linear",
+              }}
+            />
           ))}
         </nav>
         <div className="actions">
