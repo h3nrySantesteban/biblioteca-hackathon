@@ -174,7 +174,6 @@ body:has(.landing) { overflow: hidden; }
 }
 .points li { display: flex; flex-direction: column; gap: 2px; border-top: 1.5px solid var(--ink); padding-top: 8px; }
 .points strong { font-size: .95rem; }
-.points span { font-size: .85rem; color: var(--muted); line-height: 1.35; }
 
 .cta {
   align-self: flex-start; background: var(--ink); color: var(--bg); text-decoration: none;
@@ -182,22 +181,11 @@ body:has(.landing) { overflow: hidden; }
 }
 .cta:hover { opacity: .85; }
 
-.mini-shelf {
-  display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 1.5vw, 16px);
-  height: clamp(70px, 14vh, 130px); padding-bottom: 0; border-bottom: 2px solid var(--plank);
-  margin: 0 calc(-1 * clamp(20px, 5vw, 64px));
-  overflow: hidden;
-}
-.mini-shelf img { height: 100%; width: auto; border-radius: 2px 2px 0 0; box-shadow: 0 2px 6px #0000001f; }
 
 @media (max-width: 640px) {
-  .points { grid-template-columns: 1fr; gap: 8px; }
-  .points li { flex-direction: row; gap: 8px; border-top: none; border-left: 1.5px solid var(--ink); padding: 0 0 0 10px; }
-  .points span { display: none; }
-  .mini-shelf img:nth-child(n+5) { display: none; }
-}
+  }
 @media (max-height: 560px) {
-  .mini-shelf, .landing-lead { display: none; }
+  .landing-lead { display: none; }
 }
 
 /* ---------- Login ---------- */

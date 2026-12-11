@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { copy, detectLang, saveLang, type Lang } from "./i18n";
-import { sampleBooks } from "./data/sample";
 import { AuthModal } from "./components/AuthModal";
+import { Demos } from "./components/Demos";
 import { useSession } from "./lib/useSession";
 import { UserMenu } from "./components/UserMenu";
 
@@ -56,14 +56,7 @@ export default function Landing() {
         </h1>
         <p className="landing-lead">{t.lead}</p>
 
-        <ul className="points">
-          {t.points.map((p) => (
-            <li key={p.heading}>
-              <strong>{p.heading}</strong>
-              <span>{p.text}</span>
-            </li>
-          ))}
-        </ul>
+        <Demos lang={lang} items={t.points} />
 
         {session ? (
           <a className="cta" href="#/app">
@@ -74,12 +67,6 @@ export default function Landing() {
             {t.auth.login} →
           </button>
         )}
-      </div>
-
-      <div className="mini-shelf" aria-hidden="true">
-        {sampleBooks.slice(0, 7).map((b) => (
-          <img key={b.id} src={b.cover} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
-        ))}
       </div>
 
       {showAuth && !session && <AuthModal t={t.auth} onClose={() => setShowAuth(false)} />}

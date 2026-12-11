@@ -1,0 +1,101 @@
+/* ---------- Demos animadas de la landing (CSS puro, bucle de 6 s) ---------- */
+@property --n { syntax: "<integer>"; initial-value: 0; inherits: false; }
+
+.points { align-items: start; }
+.point-head {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex;
+  align-items: center; justify-content: space-between; min-height: 44px;
+}
+.point-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.point-head strong { font-size: 1rem; }
+.chev { display: none; width: 8px; height: 8px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform .2s; }
+.points li.open .chev { transform: rotate(-135deg); }
+.point-panel { padding-bottom: 6px; }
+
+.dm {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  background: #efece4; border-radius: 10px; display: grid; place-items: center;
+  font-size: 11px; color: #1a1a18;
+}
+.dm b { display: block; font-size: 1.05em; line-height: 1.2; }
+.dm small { color: #5a5a54; font-size: .9em; }
+
+.dm-cover {
+  --h: 150; position: relative; display: block; width: 44px; aspect-ratio: 2 / 3; border-radius: 3px;
+  background: linear-gradient(160deg, hsl(var(--h) 45% 38%), hsl(var(--h) 55% 24%));
+  box-shadow: 0 3px 8px #0003; padding: 8px 6px; box-sizing: border-box;
+}
+.dm-cover i { display: block; height: 3px; border-radius: 2px; background: #ffffffb0; margin-bottom: 5px; }
+.dm-cover i + i { width: 60%; background: #ffffff70; }
+.dm-mini { width: 26px; padding: 5px 4px; flex: none; }
+.dm-mini i { height: 2px; margin-bottom: 3px; }
+
+/* 1 · Escaneá */
+.dm-scan-book { position: absolute; left: 14%; top: 50%; translate: 0 -50%; }
+.dm-scan-book .dm-cover { width: 58px; }
+.dm-barcode {
+  position: absolute; left: 50%; bottom: 8px; translate: -50% 0; width: 40px; height: 18px; border-radius: 2px;
+  background: #fff repeating-linear-gradient(90deg, #111 0 2px, #fff 2px 4px, #111 4px 5px, #fff 5px 8px);
+}
+.dm-beam {
+  position: absolute; left: -8px; right: -8px; top: 12%; height: 2px; background: #e0245e;
+  box-shadow: 0 0 10px 2px #e0245e99; animation: dm-beam 6s ease-in-out infinite;
+}
+.dm-found {
+  position: absolute; right: 8%; top: 50%; translate: 0 -50%; display: flex; gap: 8px; align-items: center;
+  background: #fff; border-radius: 8px; padding: 8px 10px; box-shadow: 0 4px 14px #0002; max-width: 52%;
+  animation: dm-found 6s ease-in-out infinite;
+}
+.dm-check { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1a1a18; color: #fff; font-size: 10px; flex: none; }
+@keyframes dm-beam { 0%, 8% { top: 12%; opacity: 0 } 12% { opacity: 1 } 40% { top: 88%; opacity: 1 } 44%, 100% { top: 88%; opacity: 0 } }
+@keyframes dm-found { 0%, 44% { opacity: 0; transform: translateX(14px) } 54%, 90% { opacity: 1; transform: none } 100% { opacity: 0; transform: none } }
+
+/* 2 · Organizá */
+.dm-card { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 10px; padding: 12px 16px; box-shadow: 0 4px 14px #0002; }
+.dm-card-body { display: grid; gap: 4px; justify-items: start; }
+.dm-badges { position: relative; display: block; height: 20px; min-width: 96px; margin-top: 2px; }
+.dm-pill { position: absolute; left: 0; top: 0; border: 1px solid; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.dm-pill-want { color: #c2185b; border-color: #f3b6cd; background: #fff0f5; animation: dm-want 6s infinite; }
+.dm-pill-read { color: #fff; border-color: #1a1a18; background: #1a1a18; animation: dm-read 6s infinite; }
+.dm-date { color: #5a5a54; border: 1px dashed #b9b5a8; border-radius: 6px; padding: 1px 8px; animation: dm-date 6s infinite; }
+@keyframes dm-want { 0%, 40% { opacity: 1; transform: none } 46%, 94% { opacity: 0; transform: translateY(-6px) } 100% { opacity: 1; transform: none } }
+@keyframes dm-read { 0%, 56% { opacity: 0; transform: translateY(6px) } 64%, 92% { opacity: 1; transform: none } 100% { opacity: 0 } }
+@keyframes dm-date { 0%, 40% { opacity: 0; transform: scale(.9) } 48%, 92% { opacity: 1; transform: none } 100% { opacity: 0 } }
+
+/* 3 · Mirá tu año */
+.dm-year { align-content: center; gap: 10px; }
+.dm-count { display: flex; align-items: baseline; gap: 8px; }
+.dm-num { font-size: 26px; font-weight: 700; letter-spacing: -.03em; min-width: 1ch; counter-reset: n var(--n); animation: dm-n 6s linear infinite; }
+.dm-num::before { content: counter(n); }
+.dm-shelf { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; border-bottom: 3px solid #b9a98a; }
+.dm-shelf .dm-cover { width: 26px; padding: 5px 4px; opacity: 0; animation: dm-pop 6s infinite; }
+.dm-shelf .dm-cover i { height: 2px; margin-bottom: 3px; }
+.dm-shelf .dm-cover:nth-child(2) { animation-delay: .15s } .dm-shelf .dm-cover:nth-child(3) { animation-delay: .3s }
+.dm-shelf .dm-cover:nth-child(4) { animation-delay: .45s } .dm-shelf .dm-cover:nth-child(5) { animation-delay: .6s }
+.dm-shelf .dm-cover:nth-child(6) { animation-delay: .75s } .dm-shelf .dm-cover:nth-child(7) { animation-delay: .9s }
+.dm-shelf .dm-cover:nth-child(8) { animation-delay: 1.05s }
+@keyframes dm-pop { 0% { opacity: 0; transform: translateY(-14px) } 6%, 88% { opacity: 1; transform: none } 96%, 100% { opacity: 0 } }
+@keyframes dm-n { 0% { --n: 0 } 22% { --n: 8 } 88% { --n: 8 } 100% { --n: 8 } }
+
+/* Escritorio: los tres videos a la vista, sin acordeón. */
+@media (min-width: 641px) {
+  .points li { display: flex; flex-direction: column; gap: 8px; }
+  .point-head { cursor: default; pointer-events: none; min-height: 0; }
+}
+
+/* Móvil: un video a la vez; se despliega tocando el título. */
+@media (max-width: 640px) {
+  .points { grid-template-columns: 1fr; gap: 0; }
+  .points li { border-left: none; border-top: 1.5px solid var(--ink); padding: 0; flex-direction: column; gap: 0; }
+  .points li:last-child { border-bottom: 1.5px solid var(--ink); }
+  .chev { display: block; }
+  .point-panel { display: none; }
+  .points li.open .point-panel { display: block; }
+  .dm { aspect-ratio: 2 / 1; max-height: 24vh; }
+  .landing-lead { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm * { animation: none !important; }
+  .dm-found, .dm-pill-read, .dm-date, .dm-shelf .dm-cover { opacity: 1 !important; }
+  .dm-pill-want, .dm-beam { opacity: 0 !important; }
+}

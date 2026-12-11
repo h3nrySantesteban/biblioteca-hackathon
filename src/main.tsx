@@ -4,6 +4,7 @@ import App from "./App";
 import Landing from "./Landing";
 import { useSession } from "./lib/useSession";
 import "./styles.css";
+import "./demos.css";
 
 // Rutas por hash: "/" = landing, "#/app" = biblioteca (requiere sesión).
 function Root() {
