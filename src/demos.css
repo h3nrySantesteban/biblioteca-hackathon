@@ -115,3 +115,6 @@
   .dm { height: clamp(70px, 20vh, 120px); }
 }
 @media (min-width: 641px) { .points { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* La barra superior se alinea con la columna de contenido (borde derecho de la última demo). */
+.landing-top { width: 100%; max-width: 980px; margin: 0 auto; box-sizing: border-box; }
