@@ -23,18 +23,6 @@ export default function Landing() {
   return (
     <div className="landing">
       <div className="landing-top">
-        {session ? (
-          <UserMenu
-            userId={session.user.id}
-            email={session.user.email}
-            signOutLabel={t.auth.signOut}
-            accountLabel={t.auth.account}
-          />
-        ) : (
-          <button className="lang login" onClick={() => setShowAuth(true)}>
-            {t.auth.login}
-          </button>
-        )}
         <div className="lang-switch" role="group" aria-label="Language / Idioma">
           {(["es", "en"] as const).map((l) => (
             <button
@@ -47,6 +35,18 @@ export default function Landing() {
             </button>
           ))}
         </div>
+        {session ? (
+          <UserMenu
+            userId={session.user.id}
+            email={session.user.email}
+            signOutLabel={t.auth.signOut}
+            accountLabel={t.auth.account}
+          />
+        ) : (
+          <button className="lang login" onClick={() => setShowAuth(true)}>
+            {t.auth.login}
+          </button>
+        )}
       </div>
 
       <div className="landing-body">
